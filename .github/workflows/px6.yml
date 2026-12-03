@@ -5,7 +5,8 @@ on:
       games:       { description: 'self-play games per shard (10 shards)', default: '3000' }
       depth:       { description: 'search depth for data generation',      default: '7' }
       epochs:      { description: 'training epochs',                        default: '12' }
-      match_games: { description: 'games vs PX 5 (gate)',                   default: '40' }
+      match_games: { description: 'games vs PX 5 (gate)',                   default: '100' }
+      match_ms:    { description: 'ms per move in the match vs PX 5',       default: '100' }
 permissions:
   contents: write
 jobs:
@@ -74,7 +75,7 @@ jobs:
       - name: match vs PX 5 (gate)
         run: |
           python3 inject.py chesspx.html px6.wasm chesspx_px6.html --extract5 px5.wasm
-          node match.js --a px6.wasm --b px5.wasm --games ${{ inputs.match_games }} --ms 100 --out score.txt | tee match.log
+          node match.js --a px6.wasm --b px5.wasm --games ${{ inputs.match_games }} --ms ${{ inputs.match_ms }} --out score.txt | tee match.log
       - name: keep the net only if it is the best so far
         run: |
           NEW=$(cat score.txt); OLD=0; [ -f net/score.txt ] && OLD=$(cat net/score.txt)
